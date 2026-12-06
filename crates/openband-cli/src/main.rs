@@ -32,7 +32,8 @@ fn print_usage() {
          \n\
          USAGE:\n\
          \topenband scan\n\
-         \topenband run [--mode auto|warm] [--device <name-or-address>] [--no-override]\n\
+         \topenband set-default-input\n\
+         \topenband run [--mode auto|warm] [--device <name-or-address>] [--no-override] [--no-auto-input]\n\
          \n\
          MODES:\n\
          \tauto (default)  Activate headphone mic only while an app records (saves battery)\n\
@@ -55,10 +56,18 @@ fn main() {
 
     match args[0].as_str() {
         "scan" => cmd_scan(),
+        "set-default-input" => match output::open_sink().and_then(|mut s| s.select_as_default_input()) {
+            Ok(()) => println!("Default input device set to OpenBand Stereo Mic."),
+            Err(e) => {
+                eprintln!("[openband] ERROR: {e}");
+                std::process::exit(1);
+            }
+        },
         "run" => {
             let mut mode = MicMode::Auto;
             let mut device_filter: Option<String> = None;
             let mut auto_override = true;
+            let mut auto_default_input = true;
 
             let mut i = 1;
             while i < args.len() {
@@ -82,6 +91,10 @@ fn main() {
                         auto_override = false;
                         i += 1;
                     }
+                    "--no-auto-input" => {
+                        auto_default_input = false;
+                        i += 1;
+                    }
                     other => {
                         eprintln!("Unknown option: {other}");
                         print_usage();
@@ -90,7 +103,7 @@ fn main() {
                 }
             }
 
-            if let Err(e) = cmd_run(mode, device_filter, auto_override) {
+            if let Err(e) = cmd_run(mode, device_filter, auto_override, auto_default_input) {
                 eprintln!("[openband] ERROR: {e}");
                 std::process::exit(1);
             }
@@ -126,6 +139,7 @@ fn cmd_run(
     mode: MicMode,
     device_filter: Option<String>,
     auto_override: bool,
+    auto_default_input: bool,
 ) -> Result<(), String> {
     let mut sink = output::open_sink()?;
     let mut opus = OpusDecoder::new(16000, 1)?;
@@ -270,6 +284,11 @@ fn cmd_run(
                         println!("INFO:DEVICE:{}:battery={batt}", info.name);
                     }
                     AmaAction::Ready => {
+                        if auto_default_input {
+                            if let Err(e) = sink.select_as_default_input() {
+                                eprintln!("[openband] auto-select default input failed: {e}");
+                            }
+                        }
                         println!("STATUS:STANDBY:{}", dev.name);
                     }
                     AmaAction::SpeechStarted { format, dialog_id } => {
@@ -324,6 +343,9 @@ fn cmd_run(
         }
         let _ = rfcomm.poll_read(150);
         sink.clear();
+        if auto_default_input {
+            sink.restore_default_input();
+        }
 
         if RUNNING.load(Ordering::SeqCst) {
             println!("STATUS:SEARCHING");

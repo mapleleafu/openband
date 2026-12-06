@@ -6,11 +6,13 @@ class OpenBandAppDelegate: NSObject, NSApplicationDelegate {
     var toggleMenuItem: NSMenuItem!
     var autoModeItem: NSMenuItem!
     var warmModeItem: NSMenuItem!
+    var autoInputItem: NSMenuItem!
 
     var daemonProcess: Process?
     var stdoutPipe: Pipe?
     var isEnabled = true
     var mode: String = "auto" // "auto" or "warm"
+    var autoSelectDefaultInput = true
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -45,6 +47,15 @@ class OpenBandAppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(warmModeItem)
 
         menu.addItem(NSMenuItem.separator())
+
+        autoInputItem = NSMenuItem(title: "Auto-Select as Default Input", action: #selector(toggleAutoInput), keyEquivalent: "")
+        autoInputItem.target = self
+        autoInputItem.state = .on
+        menu.addItem(autoInputItem)
+
+        let setNowItem = NSMenuItem(title: "Set as Default Input Now", action: #selector(setDefaultInputNow), keyEquivalent: "")
+        setNowItem.target = self
+        menu.addItem(setNowItem)
 
         let soundItem = NSMenuItem(title: "Open Sound Settings...", action: #selector(openSoundSettings), keyEquivalent: ",")
         soundItem.target = self
@@ -107,7 +118,11 @@ class OpenBandAppDelegate: NSObject, NSApplicationDelegate {
 
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: path)
-        proc.arguments = ["run", "--mode", mode]
+        var args = ["run", "--mode", mode]
+        if !autoSelectDefaultInput {
+            args.append("--no-auto-input")
+        }
+        proc.arguments = args
 
         let pipe = Pipe()
         proc.standardOutput = pipe
@@ -202,6 +217,21 @@ class OpenBandAppDelegate: NSObject, NSApplicationDelegate {
         autoModeItem.state = .off
         warmModeItem.state = .on
         if isEnabled { startDaemon() }
+    }
+
+    @objc func toggleAutoInput() {
+        autoSelectDefaultInput.toggle()
+        autoInputItem.state = autoSelectDefaultInput ? .on : .off
+        if isEnabled { startDaemon() }
+    }
+
+    @objc func setDefaultInputNow() {
+        let path = daemonPath()
+        guard FileManager.default.isExecutableFile(atPath: path) else { return }
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: path)
+        proc.arguments = ["set-default-input"]
+        try? proc.run()
     }
 
     @objc func openSoundSettings() {

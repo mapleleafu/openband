@@ -13,6 +13,12 @@ pub trait VirtualMicSink {
     /// Returns `Some(true)` / `Some(false)` if the OS sink can report whether an app is recording,
     /// or `None` if unknown (daemon falls back to Keep Warm mode).
     fn has_active_clients(&self) -> Option<bool>;
+    /// Set this virtual mic as the OS default input device (saving the previous default if supported).
+    fn select_as_default_input(&mut self) -> Result<(), String> {
+        Ok(())
+    }
+    /// Restore the OS default input device saved before `select_as_default_input`.
+    fn restore_default_input(&mut self) {}
 }
 
 pub fn open_sink() -> Result<Box<dyn VirtualMicSink>, String> {
