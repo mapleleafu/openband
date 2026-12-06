@@ -11,7 +11,7 @@ class OpenBandAppDelegate: NSObject, NSApplicationDelegate {
     var daemonProcess: Process?
     var stdoutPipe: Pipe?
     var isEnabled = true
-    var mode: String = "auto" // "auto" or "warm"
+    var mode: String = "warm" // "warm" (default: zero cutout during calls) or "auto"
     var autoSelectDefaultInput = true
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -36,15 +36,15 @@ class OpenBandAppDelegate: NSObject, NSApplicationDelegate {
         modeHeader.isEnabled = false
         menu.addItem(modeHeader)
 
+        warmModeItem = NSMenuItem(title: "Keep Warm (recommended — zero music cutouts)", action: #selector(selectWarmMode), keyEquivalent: "")
+        warmModeItem.target = self
+        warmModeItem.state = .on
+        menu.addItem(warmModeItem)
+
         autoModeItem = NSMenuItem(title: "Auto (activate only when recording)", action: #selector(selectAutoMode), keyEquivalent: "")
         autoModeItem.target = self
-        autoModeItem.state = .on
+        autoModeItem.state = .off
         menu.addItem(autoModeItem)
-
-        warmModeItem = NSMenuItem(title: "Keep Warm (always ready, 1 chime)", action: #selector(selectWarmMode), keyEquivalent: "")
-        warmModeItem.target = self
-        warmModeItem.state = .off
-        menu.addItem(warmModeItem)
 
         menu.addItem(NSMenuItem.separator())
 
