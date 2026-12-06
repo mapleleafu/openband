@@ -228,3 +228,27 @@ int ob_macos_mic_client_count(uint32_t dev_id) {
     CFRelease(plist);
     return (int)count;
 }
+
+uint32_t ob_macos_get_default_input(void) {
+    AudioObjectPropertyAddress addr = {
+        kAudioHardwarePropertyDefaultInputDevice,
+        kAudioObjectPropertyScopeGlobal,
+        kAudioObjectPropertyElementMain
+    };
+    AudioDeviceID dev = kAudioObjectUnknown;
+    UInt32 size = sizeof(dev);
+    OSStatus err = AudioObjectGetPropertyData(kAudioObjectSystemObject, &addr, 0, NULL, &size, &dev);
+    return (err == noErr && dev != kAudioObjectUnknown) ? (uint32_t)dev : 0;
+}
+
+int ob_macos_set_default_input(uint32_t dev_id) {
+    if (dev_id == 0) return -1;
+    AudioObjectPropertyAddress addr = {
+        kAudioHardwarePropertyDefaultInputDevice,
+        kAudioObjectPropertyScopeGlobal,
+        kAudioObjectPropertyElementMain
+    };
+    AudioDeviceID target = (AudioDeviceID)dev_id;
+    OSStatus err = AudioObjectSetPropertyData(kAudioObjectSystemObject, &addr, 0, NULL, sizeof(target), &target);
+    return (err == noErr) ? 0 : (int)err;
+}
