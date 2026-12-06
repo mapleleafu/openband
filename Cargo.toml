@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/openband-ama",
+    "crates/openband-audio",
+    "crates/openband-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/mapleleafu/openband"
+description = "Use your Bluetooth headphones' built-in microphone while keeping full stereo A2DP audio."
