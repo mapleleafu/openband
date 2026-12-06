@@ -2,8 +2,9 @@
 
 use crate::framing::{encode_control_packet, AmaPacket, AmaStream, PacketDecoder, VersionExchange};
 use crate::proto::{
-    build_ack, build_empty_command, build_error_code_command, build_provide_speech,
-    build_stop_speech, decode_envelope, AudioFormat, Command, DeviceConfig, DeviceInfo, ErrorCode,
+    build_ack, build_empty_command, build_error_code_command, build_notify_speech_state,
+    build_provide_speech, build_stop_speech, decode_envelope, AudioFormat, Command, DeviceConfig,
+    DeviceInfo, ErrorCode,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -196,6 +197,11 @@ impl AmaSession {
                                     self.audio_format = sp.audio_format;
                                     self.active_dialog_id = Some(sp.dialog_id);
                                     self.state = SessionState::Streaming;
+                                    // Transition AMA speech state to SPEAKING (3) so the headset
+                                    // unmutes A2DP stereo playback while keeping the Opus mic stream open.
+                                    actions.push(AmaAction::SendBytes(encode_control_packet(
+                                        &build_notify_speech_state(3),
+                                    )));
                                     actions.push(AmaAction::SpeechStarted {
                                         format: sp.audio_format,
                                         dialog_id: sp.dialog_id,

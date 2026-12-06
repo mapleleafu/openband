@@ -36,8 +36,8 @@ fn print_usage() {
          \topenband run [--mode auto|warm] [--device <name-or-address>] [--no-override] [--no-auto-input]\n\
          \n\
          MODES:\n\
-         \tauto (default)  Activate headphone mic only while an app records (saves battery)\n\
-         \twarm            Keep headphone mic stream warm continuously (instant, single startup chime)\n"
+         \twarm (default)  Keep headphone mic stream warm continuously (1 startup chime, zero cutouts when recording)\n\
+         \tauto            Activate headphone mic only while an app records (saves battery, brief chime on start)\n"
     );
 }
 
@@ -64,7 +64,7 @@ fn main() {
             }
         },
         "run" => {
-            let mut mode = MicMode::Auto;
+            let mut mode = MicMode::Warm;
             let mut device_filter: Option<String> = None;
             let mut auto_override = true;
             let mut auto_default_input = true;

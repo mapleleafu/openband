@@ -405,6 +405,16 @@ pub fn build_stop_speech(dialog_id: u32) -> Vec<u8> {
     out
 }
 
+/// `state`: 0 = IDLE, 1 = LISTENING, 2 = PROCESSING, 3 = SPEAKING.
+pub fn build_notify_speech_state(state: u64) -> Vec<u8> {
+    let mut payload = Vec::new();
+    put_varint_field(1, state, &mut payload);
+    let mut out = Vec::new();
+    put_varint_field(1, Command::NotifySpeechState.to_u64(), &mut out);
+    put_bytes_field(14, &payload, &mut out);
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
