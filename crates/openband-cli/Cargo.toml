@@ -1,0 +1,14 @@
+[package]
+name = "openband-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Cross-platform OpenBand daemon and CLI."
+
+[[bin]]
+name = "openband"
+path = "src/main.rs"
+
+[dependencies]
+openband-ama = { path = "../openband-ama" }
+openband-audio = { path = "../openband-audio" }

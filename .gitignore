@@ -1,0 +1,6 @@
+/target
+/drivers/macos-hal/build
+/apps/macos-menubar/build
+.DS_Store
+*.wav
+*.opus

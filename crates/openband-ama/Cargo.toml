@@ -1,0 +1,8 @@
+[package]
+name = "openband-ama"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Clean-room AMA (Alexa Mobile Accessory) v1 Bluetooth RFCOMM framing and speech session state machine."
+
+[dependencies]
